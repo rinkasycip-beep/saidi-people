@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIDI People Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #1B2A4A; --gold: #C9A84C; --off-white: #F7F5F0; --mid: #8a8a8a;
+}
+body { font-family: 'Jost', sans-serif; background: var(--off-white); color: #2c2c2c; }
+
+/* ── TABS ── */
+.dir-nav { display: flex; justify-content: center; border-bottom: 2px solid var(--navy); margin-bottom: 56px; padding-top: 12px; }
+.dir-tab { font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); background: none; border: none; padding: 14px 36px 12px; cursor: pointer; position: relative; transition: color 0.25s; }
+.dir-tab::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.25s ease; }
+.dir-tab:hover { color: var(--navy); }
+.dir-tab.active { color: var(--navy); }
+.dir-tab.active::after { transform: scaleX(1); }
+
+/* ── SECTION ── */
+.section-header { text-align: center; margin-bottom: 48px; }
+.section-eyebrow { font-family: 'Jost', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 10px; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 600; color: var(--navy); line-height: 1.1; }
+.section-rule { width: 48px; height: 2px; background: var(--gold); margin: 16px auto 0; }
+.subsection { margin-bottom: 64px; }
+.subsection-label { font-family: 'Jost', sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; padding-bottom: 10px; border-bottom: 1px solid rgba(201,168,76,0.25); }
+
+/* ── GRIDS ── */
+.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 36px 28px; }
+.people-grid.wide { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+.people-grid.leadership-duo { grid-template-columns: repeat(2, 220px); justify-content: center; gap: 40px 48px; }
+
+/* ── CARDS ── */
+.person { display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; transform: translateY(18px); animation: fadeUp 0.5s forwards; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+.photo-wrap { width: 100%; aspect-ratio: 1/1; overflow: hidden; position: relative; border-radius: 2px; background: #c8c8c8; margin-bottom: 14px; }
+.leadership-duo .photo-wrap { aspect-ratio: 3/4; }
+.photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: grayscale(15%) contrast(1.04); transition: filter 0.35s, transform 0.35s; display: block; }
+.photo-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(27,42,74,0.22) 100%); pointer-events: none; z-index: 1; }
+.person:not(.no-bio-card) { cursor: pointer; }
+.person:not(.no-bio-card):hover .photo-wrap img { filter: grayscale(0%) contrast(1.06); transform: scale(1.03); }
+.person:not(.no-bio-card) .photo-wrap::before { content: 'View Profile'; position: absolute; bottom: 0; left: 0; right: 0; background: rgba(27,42,74,0.9); color: var(--gold); font-family: 'Jost', sans-serif; font-size: 9px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; text-align: center; padding: 10px 0; z-index: 2; transform: translateY(100%); transition: transform 0.28s; }
+.person:not(.no-bio-card):hover .photo-wrap::before { transform: translateY(0); }
+.person-name { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; color: var(--navy); line-height: 1.25; margin-bottom: 4px; }
+.person-creds { font-family: 'Jost', sans-serif; font-size: 10px; font-weight: 400; color: var(--mid); letter-spacing: 0.04em; line-height: 1.5; }
+.person-role { font-family: 'Jost', sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+
+.dir-panel { display: none; }
+.dir-panel.active { display: block; }
+.dir-wrapper { max-width: 1080px; margin: 0 auto; padding: 48px 32px 80px; }
+
+.person:nth-child(1){animation-delay:.04s}.person:nth-child(2){animation-delay:.08s}.person:nth-child(3){animation-delay:.12s}.person:nth-child(4){animation-delay:.16s}.person:nth-child(5){animation-delay:.20s}.person:nth-child(6){animation-delay:.24s}.person:nth-child(7){animation-delay:.28s}.person:nth-child(8){animation-delay:.32s}.person:nth-child(9){animation-delay:.36s}.person:nth-child(10){animation-delay:.40s}.person:nth-child(11){animation-delay:.44s}.person:nth-child(12){animation-delay:.48s}.person:nth-child(13){animation-delay:.52s}.person:nth-child(14){animation-delay:.56s}.person:nth-child(15){animation-delay:.60s}.person:nth-child(16){animation-delay:.64s}.person:nth-child(17){animation-delay:.68s}.person:nth-child(18){animation-delay:.72s}
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 18, 38, 0.55);
+  z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.open { opacity: 1; visibility: visible; }
+
+.modal {
+  background: #fff;
+  max-width: 640px; width: 100%;
+  max-height: 88vh; overflow-y: auto;
+  position: relative;
+  border-top: 3px solid var(--gold);
+  animation: modalIn 0.3s ease;
+  box-shadow: 0 24px 80px rgba(10,18,38,0.35);
+}
+@keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-close {
+  position: absolute; top: 16px; right: 18px;
+  background: none; border: none; cursor: pointer;
+  font-size: 20px; color: rgba(27,42,74,0.35);
+  z-index: 10; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.2s; line-height: 1;
+}
+.modal-close:hover { color: var(--navy); }
+
+.modal-body { padding: 44px 48px 44px; }
+
+.modal-eyebrow {
+  font-family: 'Jost', sans-serif; font-size: 9px; font-weight: 600;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 10px;
+}
+.modal-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-weight: 600; color: var(--navy);
+  line-height: 1.1; margin-bottom: 5px;
+}
+.modal-creds {
+  font-family: 'Jost', sans-serif; font-size: 11px;
+  color: var(--mid); letter-spacing: 0.06em;
+  margin-bottom: 26px; padding-bottom: 22px;
+  border-bottom: 1px solid rgba(201,168,76,0.4);
+}
+.modal-bio {
+  font-family: 'Jost', sans-serif; font-size: 13px;
+  color: #3a3a3a; line-height: 1.85;
+}
+.modal-bio p { margin-bottom: 14px; }
+.modal-bio p:last-child { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .people-grid { grid-template-columns: repeat(2,1fr); gap: 28px 16px; }
+  .people-grid.leadership-duo { grid-template-columns: repeat(2,1fr); }
+  .dir-tab { padding: 12px 16px 10px; font-size: 10px; letter-spacing: 0.12em; }
+  .section-title { font-size: 28px; }
+  .modal-body { padding: 32px 24px; }
+  .modal-name { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="dir-wrapper">
+  <nav class="dir-nav">
+    <button class="dir-tab active" onclick="showPanel('leadership',this)">Leadership</button>
+    <button class="dir-tab" onclick="showPanel('mentors',this)">Mentors</button>
+    <button class="dir-tab" onclick="showPanel('faculty',this)">Faculty</button>
+  </nav>
+
+  <!-- LEADERSHIP -->
+  <div id="panel-leadership" class="dir-panel active">
+    <div class="section-header">
+      <span class="section-eyebrow">SAIDI Graduate School</span>
+      <h2 class="section-title">Institutional Leadership</h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">President &amp; Dean</div>
+      <div class="people-grid leadership-duo">
+        <div class="person" onclick="openModal('37')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775457476/Romulo_S_Romero_uw1n7u.jpg" alt="Romulo S. Romero" loading="lazy">
+          </div>
+          <div class="person-role">President</div>
+          <div class="person-name">Romulo S. Romero</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+        <div class="person" onclick="openModal('30')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/30_akozsf.jpg" alt="Maria Victoria R. Castillo" loading="lazy">
+          </div>
+          <div class="person-role">Dean</div>
+          <div class="person-name">Maria Victoria R. Castillo</div>
+          <div class="person-creds">Ph.D., MBA, CPA, CCM, CBCP</div>
+        </div>
+      </div>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Board of Trustees</div>
+      <div class="people-grid">
+        <div class="person" onclick="openModal('19')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/19_thsfcb.jpg" alt="Eligio Ma. P. Santos" loading="lazy">
+          </div>
+          
+          <div class="person-name">Eligio Ma. P. Santos</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('10')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/10_bfn4da.jpg" alt="Reynaldo T. Casas" loading="lazy">
+          </div>
+          
+          <div class="person-name">Reynaldo T. Casas</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('7')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/7_lllvyl.jpg" alt="Cecile B. Gutierrez" loading="lazy">
+          </div>
+          
+          <div class="person-name">Cecile B. Gutierrez</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('37')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775457476/Romulo_S_Romero_uw1n7u.jpg" alt="Romulo S. Romero" loading="lazy">
+          </div>
+          
+          <div class="person-name">Romulo S. Romero</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('48')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/48_s6tyox.jpg" alt="Br. Noelvic H. Deloria" loading="lazy">
+          </div>
+          
+          <div class="person-name">Br. Noelvic H. Deloria</div>
+          <div class="person-creds">S.C.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENTORS -->
+  <div id="panel-mentors" class="dir-panel">
+    <div class="section-header">
+      <span class="section-eyebrow">SAIDI Graduate School</span>
+      <h2 class="section-title">SAIDI Mentors</h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="people-grid wide">
+      <div class="person" onclick="openModal('19')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/19_thsfcb.jpg" alt="Eligio Ma. P. Santos" loading="lazy">
+          </div>
+          
+          <div class="person-name">Eligio Ma. P. Santos</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('10')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/10_bfn4da.jpg" alt="Reynaldo T. Casas" loading="lazy">
+          </div>
+          
+          <div class="person-name">Reynaldo T. Casas</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('7')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/7_lllvyl.jpg" alt="Cecile B. Gutierrez" loading="lazy">
+          </div>
+          
+          <div class="person-name">Cecile B. Gutierrez</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('37')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775457476/Romulo_S_Romero_uw1n7u.jpg" alt="Romulo S. Romero" loading="lazy">
+          </div>
+          
+          <div class="person-name">Romulo S. Romero</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('48')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/48_s6tyox.jpg" alt="Br. Noelvic H. Deloria" loading="lazy">
+          </div>
+          
+          <div class="person-name">Br. Noelvic H. Deloria</div>
+          <div class="person-creds">S.C.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/47_tqy53m.jpg" alt="Carlos Jose P. Gatmaitan" loading="lazy">
+          </div>
+          
+          <div class="person-name">Carlos Jose P. Gatmaitan</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+      <div class="person" onclick="openModal('30')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/30_akozsf.jpg" alt="Maria Victoria R. Castillo" loading="lazy">
+          </div>
+          
+          <div class="person-name">Maria Victoria R. Castillo</div>
+          <div class="person-creds">Ph.D., MBA, CPA, CCM, CBCP</div>
+        </div><div class="person" onclick="openModal('3')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456375/3_lphlwj.jpg" alt="Jaime Aristotle B. Alip" loading="lazy">
+          </div>
+          
+          <div class="person-name">Jaime Aristotle B. Alip</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('23')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/23_j4r5fj.jpg" alt="Eliseo A. Aurellado" loading="lazy">
+          </div>
+          
+          <div class="person-name">Eliseo A. Aurellado</div>
+          <div class="person-creds">Ph.D., MBA, CPA</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/40_eetp1b.jpg" alt="Fr. Christian B. Buenafe" loading="lazy">
+          </div>
+          
+          <div class="person-name">Fr. Christian B. Buenafe</div>
+          <div class="person-creds">O.Carm.</div>
+        </div><div class="person" onclick="openModal('26')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/26_bo16ut.jpg" alt="Herminio B. Coloma Jr." loading="lazy">
+          </div>
+          
+          <div class="person-name">Herminio B. Coloma Jr.</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/42_r3srsm.jpg" alt="Fr. Gabriel D. Dolotina" loading="lazy">
+          </div>
+          
+          <div class="person-name">Fr. Gabriel D. Dolotina</div>
+          <div class="person-creds">O.Carm.</div>
+        </div>
+      <div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/38_lka775.jpg" alt="Cesar A. Mansibang" loading="lazy">
+          </div>
+          
+          <div class="person-name">Cesar A. Mansibang</div>
+          <div class="person-creds">CPA, MBA, Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/45_ou3nr1.jpg" alt="Noel C. Racho" loading="lazy">
+          </div>
+          
+          <div class="person-name">Noel C. Racho</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/39_t1guy3.jpg" alt="Emmanuel &quot;Noel&quot; F. Silan" loading="lazy">
+          </div>
+          
+          <div class="person-name">Emmanuel "Noel" F. Silan</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('31')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/31_gsnibk.jpg" alt="Dolores M. Torres" loading="lazy">
+          </div>
+          
+          <div class="person-name">Dolores M. Torres</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/46_yu2b5h.jpg" alt="Giselle L. Barrion" loading="lazy">
+          </div>
+          
+          <div class="person-name">Giselle L. Barrion</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/44_nmcvk7.jpg" alt="Loida L. Sagaran" loading="lazy">
+          </div>
+          
+          <div class="person-name">Loida L. Sagaran</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+    </div>
+  </div>
+
+  <!-- FACULTY -->
+  <div id="panel-faculty" class="dir-panel">
+    <div class="section-header">
+      <span class="section-eyebrow">SAIDI Graduate School</span>
+      <h2 class="section-title">Faculty</h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="people-grid wide">
+      <div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/43_d158fd.jpg" alt="Dindo A. Uy" loading="lazy">
+          </div>
+          
+          <div class="person-name">Dindo A. Uy</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('22')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/22_enssmp.jpg" alt="Marissa Cos-Alcantara" loading="lazy">
+          </div>
+          
+          <div class="person-name">Marissa Cos-Alcantara</div>
+          <div class="person-creds">aCARM, Ph.D.</div>
+        </div><div class="person" onclick="openModal('9')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/9_xgiggn.jpg" alt="Josefa Rizalina M. Bautista" loading="lazy">
+          </div>
+          
+          <div class="person-name">Josefa Rizalina M. Bautista</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('25')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/25_tglmrx.jpg" alt="Gil F. Cacha" loading="lazy">
+          </div>
+          
+          <div class="person-name">Gil F. Cacha</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/12_xazwg5.jpg" alt="Sr. Carmel Joy Jumawan" loading="lazy">
+          </div>
+          
+          <div class="person-name">Sr. Carmel Joy Jumawan</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+      <div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/51_xhpqhr.jpg" alt="Kristine Marie S. Lesaca-Saludez" loading="lazy">
+          </div>
+          
+          <div class="person-name">Kristine Marie S. Lesaca-Saludez</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/33_nl4qtb.jpg" alt="Sasithara Moreno" loading="lazy">
+          </div>
+          
+          <div class="person-name">Sasithara Moreno</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/41_rrl5lb.jpg" alt="Sergio V. Opeña" loading="lazy">
+          </div>
+          
+          <div class="person-name">Sergio V. Opeña</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person" onclick="openModal('18')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/18_xjq7ct.jpg" alt="Fr. Rico Ponce" loading="lazy">
+          </div>
+          
+          <div class="person-name">Fr. Rico Ponce</div>
+          <div class="person-creds">OCarm, Ph.D.</div>
+        </div><div class="person" onclick="openModal('32')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/32_z3kru5.jpg" alt="Mark Laurence B. Relova" loading="lazy">
+          </div>
+          
+          <div class="person-name">Mark Laurence B. Relova</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+      <div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/35_jogumv.jpg" alt="Joshue Zuriel Tiempo" loading="lazy">
+          </div>
+          
+          <div class="person-name">Joshue Zuriel Tiempo</div>
+          <div class="person-creds">Ph.D.</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/34_ivchzh.jpg" alt="Anne Christine G. Wilson" loading="lazy">
+          </div>
+          
+          <div class="person-name">Anne Christine G. Wilson</div>
+          <div class="person-creds">MA</div>
+        </div><div class="person" onclick="openModal('21')">
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/21_tno2r4.jpg" alt="Bienadel Elizabeth E. Yap" loading="lazy">
+          </div>
+          
+          <div class="person-name">Bienadel Elizabeth E. Yap</div>
+          <div class="person-creds">Ph.D., PIE</div>
+        </div><div class="person no-bio-card" >
+          <div class="photo-wrap">
+            <img src="https://res.cloudinary.com/dot4eed4t/image/upload/v1775456375/49_i8saek.jpg" alt="Edgar Juan C. Surtida III" loading="lazy">
+          </div>
+          
+          <div class="person-name">Edgar Juan C. Surtida III</div>
+          <div class="person-creds">Ph.D.</div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal-box">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div class="modal-body">
+      <div class="modal-eyebrow" id="modal-role"></div>
+      <div class="modal-name" id="modal-name"></div>
+      <div class="modal-creds" id="modal-creds"></div>
+      <div class="modal-bio" id="modal-bio"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROFILES = {
+  '37': {
+    name: "Romulo S. Romero",
+    creds: "Ph.D.",
+    role: "President",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775457476/Romulo_S_Romero_uw1n7u.jpg",
+    bio: "<p>Organization Development and Business Advisory Consultant. Associate, Institute for Solidarity in Asia (Performance Governance System). Partnership Adviser, Local Government Unit Trade & Investment Promotion Desk (Philippine Chamber of Commerce & Industry). Lead Consultant for Capacity Building, Asian Development Bank, KALAHI CiDSS Program, 2014\u20132017. Author: \"The Boat Is Sinking: The Power of Rock Bottom.\"</p><p>With 42 years of work experience in organization development, strategic leadership development, and business advisory across Asian, European, and American settings, the last 26 years focused on OD consulting and change management at strategic and implementation levels in the Asia-Pacific region.</p><p>He has served a wide range of government organizations including the Department of Trade & Industry, Department of Social Welfare & Development (Kalahi-CIDSS), Department of Interior & Local Government, Philippine National Police, Philippine Army, National Defense College of the Philippines, and the Tourism Promotions Board, among many others.</p><p>Education: Ph.D. in Organization Development, SAIDI; MBA in International Trade & Investments, Ateneo Graduate School of Business; Economics & Psychology, University of the Philippines. Certified DiSC Trainer (Brussels), Certified Facilitator in Leadership Habitudes\u2122, Lominger Leadership Architect\u2122, Lominger Team Architect\u2122, Blue Ocean Strategy\u00ae, and Business Model Canvas\u00ae.</p>",
+    hasBio: true
+  },
+  '30': {
+    name: "Maria Victoria R. Castillo",
+    creds: "Ph.D., MBA, CPA, CCM, CBCP",
+    role: "Dean",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/30_akozsf.jpg",
+    bio: "<p>Dr. Maria Victoria R. Castillo is a Certified Public Accountant, Certified Continuity Manager (CCM) from NIBCM, Las Vegas, and Certified Business Continuity Practitioner of Disaster Risk Institute International, USA. She holds an MBA from AGSB and a PhD in OD from SAIDI.</p><p>She has been a part-time faculty of AGSB for more than 18 years, teaching Strategic HRM, Principles and Dynamics of Management, Strategic Management, and related subjects. She also teaches in the MBA and DBA programs of Jose Rizal University GSB, and programs of the Insurance Institute for Asia and the Pacific (IIAP), Association of Insurers and Reinsurers for Developing Countries (AIRDC), St. Peter Group of Companies, and Disaster Risk Institute (DRI) USA.</p><p>Dr. Castillo served as former Chairperson of Business Continuity Management & Disaster Risk Management of the Yuchengco Group of Companies (YGC) Council and former Chief Information Security Officer (CISO) of Rizal Commercial Banking Corporation (RCBC). She was an awardee from Continuity & Insurance Resilience (CIR) Magazine, London on Business Continuity Awards 2016 for \"Synergistic Approach of Yuchengco Group of Companies (YGC) for Destructive Earthquake,\" and received a Highly Commended award in Business Continuity Strategy of the Year from CIR Magazine, London in 2013.</p>",
+    hasBio: true
+  },
+  '19': {
+    name: "Eligio Ma. P. Santos",
+    creds: "Ph.D.",
+    role: "Chairman of the Board",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/19_thsfcb.jpg",
+    bio: "<p>Eli has over 30 years of industry experience in consumer, pharmaceutical and health care sales, marketing and distribution operations. He is an accomplished CEO, an experienced OD consultant and practitioner in change management, strategic leadership, strategic planning and organization improvement programs, and has 15 cumulative years of part-time/full-time teaching experience at the graduate and undergraduate levels.</p><p>Among his notable roles: Chief Marketing Officer and Executive Managing Director for International Marketing and Relationship Management at the Asian Institute of Management (AIM), overseeing Representative Offices in India, Indonesia, Vietnam, and Malaysia. At the international level, he served as Consultant for Sales and Distribution Management for PT Beiersdorf Indonesia and PT Johnson Health Hygiene Products in Indonesia.</p><p>He completed his BS in Management from Ateneo de Manila University and his MBA from De La Salle University. He earned his Ph.D. in Organization Development and Planning from SAIDI School of Organization Development. Eli also carries the rank of Brigade Commander of the Technical Service Brigade, AFP Reserve Command, with the rank of full Colonel, PAF (GSC) Reserve.</p>",
+    hasBio: true
+  },
+  '10': {
+    name: "Reynaldo T. Casas",
+    creds: "Ph.D.",
+    role: "Treasurer",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/10_bfn4da.jpg",
+    bio: "<p>Reynaldo T. Casas is the President of nvvogt Philippines, focused on building ground-mounted solar plants at utility-scale around the country. The company built a 6.23 MWp solar plant in Mindanao in 2015, and two more in Tarlac in 2016 with 9 MWp and 7 MWp capacity respectively. The company is headquartered in Singapore with ongoing solar projects in India, Thailand, and Indonesia.</p><p>He was elected as the 1st President of the Confederation of Solar Developers of the Philippines Inc. (CSDP), and serves as an Independent Board Director of Basic Energy, a publicly listed company in oil, petroleum, and renewable energy.</p><p>His career spans multinationals including IBM, Kodak, and BellSouth International (Hong Kong), where he served as Business Development Manager. He co-founded Adlcl Inc. with one of the leading local conglomerates and eventually opened ten provincial offices nationwide.</p><p>Education: PhD in Organization Development, Southeast Asia Interdisciplinary Development Institute (SAIDI); Masters in Business Economics, University of Asia and the Pacific; Liberal Arts & Commerce, San Beda College (Gold Medalist in Academics).</p>",
+    hasBio: true
+  },
+  '7': {
+    name: "Cecile B. Gutierrez",
+    creds: "Ph.D.",
+    role: "Secretary",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/7_lllvyl.jpg",
+    bio: "<p>Cez is an Organizational Development (OD) and Education Consultant. She was Co-founder and Senior Partner of The Executive Edge (TEE) Consultancy, Inc., a consulting company specializing in management and organization development.</p><p>She has multi-disciplinary experience and expertise in facilitating seminars and workshops on strategic planning, executive coaching, visioning, human resource management, capability/resource building, and management development programs.</p><p>Among her current involvements: Lead consultant in an institution-wide audit of a National Capital Region (NCR) educational institution towards accreditation; and Senior consultant for special projects involving program evaluation, curricular design, employee development programs, compensation administration, job evaluation, and related activities with client institutions in four regions of the Philippines.</p>",
+    hasBio: true
+  },
+  '48': {
+    name: "Br. Noelvic H. Deloria",
+    creds: "S.C.",
+    role: "Member of the Board",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/48_s6tyox.jpg",
+    bio: "<p>Br. Noelvic H. Deloria, S.C. was appointed President of Holy Cross of Davao College in June 2020. An advocate of positive OD, he ushered HCDC into a new era of being Renewed, Restructured, Revitalized, and Ready for the Future.</p><p>Born in Negros Oriental and raised in Digos, Davao del Sur, Br. Noelvic joined the Brothers of the Sacred Heart in 1980, dedicating over 37 years to religious service. He is a candidate for his PhD in Organizational Development at SAIDI.</p><p>He has held positions in educational institutions since 1987, serving as VP for Administration at HCDC prior to the presidency, Superior of the Brothers of the Sacred Heart (1998\u20132008, 2012\u20132017), Director for the Asian Religious Formation Institute at SAIDI (2011\u20132012), Campus Minister at Far Eastern University (2009\u20132011), and Principal of Cor Jesu High School (1995\u20131998).</p><p>He is Chairman of the Board of Trustees of Cor Jesu College, Digos City; OD Consultant for the Philippine Sports Commission; and co-Founder of Iconhope Foundation and Plantacion di Sikwate. He is a regular workshop facilitator and lecturer on appreciative inquiry, religious formation, and leadership.</p>",
+    hasBio: true
+  },
+  '47': {
+    name: "Carlos Jose P. Gatmaitan",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/47_tqy53m.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '3': {
+    name: "Jaime Aristotle B. Alip",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456375/3_lphlwj.jpg",
+    bio: "<p>Jaime Aristotle B. Alip (born April 22, 1957) is a Filipino social entrepreneur and the Founder and Managing Director of the CARD Mutually Reinforcing Institutions (MRI), a group of companies established to empower poor women and to help alleviate poverty in the Philippines. CARD is the largest microfinance institution in the Philippines.</p>",
+    hasBio: true
+  },
+  '23': {
+    name: "Eliseo A. Aurellado",
+    creds: "Ph.D., MBA, CPA",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/23_j4r5fj.jpg",
+    bio: "<p>A CPA, management practitioner, academician and entrepreneur with more than 40 years of experience in public accounting, controllership, general management, management consultancy, and business practice.</p><p>He holds degrees in BBA Accountancy magna cum laude (University of the East), MBA Beta Gamma Sigma (UCLA), and PhD from SAIDI. He is a peer reviewer of the Horizon Publishing Company (US) professional journals.</p><p>Career highlights include SGV & Co., Deloitte Haskins & Sells (New York), First Vice President of PCIBank, President and CEO of PCIB Property Care, Inc., Audit Partner of R.S. Bernaldo & Associates, and Audit Director of ML Aguirre & Co. He was former Cluster Chair of Finance Faculty at Ateneo Graduate School of Business (13 years) and is Vice Chairman and COO of Metro Stonerich Corporation, a Triple A ISO-certified construction company.</p><p>He served on the Professional Regulations Commission Board of Accountancy and CHED's Technical Committee on Accountancy. He is Past President of the Rotary Club of Downtown Manila and a commissioned officer of the AFP Reserve Command with the rank of Lt. Colonel.</p>",
+    hasBio: true
+  },
+  '40': {
+    name: "Fr. Christian B. Buenafe",
+    creds: "O.Carm.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/40_eetp1b.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '26': {
+    name: "Herminio B. Coloma Jr.",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/26_bo16ut.jpg",
+    bio: "<p>Herminio (Sonny) Coloma, Jr.'s professional career spans more than four decades in the academe, business, government, and civil society. He is currently Executive Vice President of the Manila Bulletin Publishing Corporation.</p><p>In the Cabinet of President Benigno Aquino III, he served as Communications Secretary, presidential spokesperson, and co-chairman of the UNESCO national commission of the Philippines. He also served in the administrations of Presidents Corazon Aquino (Presidential Management Staff, deputy executive secretary, transportation undersecretary, agrarian reform undersecretary) and Joseph Estrada (transportation undersecretary, heading the Philippine delegation to the International Maritime Organization).</p><p>He was the Don Jose Cojuangco Professor of Business Management at AIM, where he served as dean for executive education and program director for development management, and also served as President of the University of Makati. He has worked as a senior executive and management consultant with organizations including the Asian Development Bank, USAID, CIDA, PricewaterhouseCoopers, Bangko Sentral ng Pilipinas, Land Bank, San Miguel Corporation, and the Social Security System.</p><p>Education: BA, University of the Philippines; Master in Business Management (With Distinction), AIM; PhD, SAIDI School of Organization Development.</p>",
+    hasBio: true
+  },
+  '42': {
+    name: "Fr. Gabriel D. Dolotina",
+    creds: "O.Carm.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/42_r3srsm.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '38': {
+    name: "Cesar A. Mansibang",
+    creds: "CPA, MBA, Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456370/38_lka775.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '45': {
+    name: "Noel C. Racho",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/45_ou3nr1.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '39': {
+    name: "Emmanuel \"Noel\" F. Silan",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/39_t1guy3.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '31': {
+    name: "Dolores M. Torres",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/31_gsnibk.jpg",
+    bio: "<p>Dr. Dolores M. Torres retired as President and CEO of CARD Bank, Inc. in 2015. In her 31 years with CARD MRI, she directly led CARD Bank for more than 18 years, overseeing all aspects of its microfinance program and ensuring compliance with Bangko Sentral ng Pilipinas regulations. Under her leadership, CARD Bank was consistently awarded the Financial Inclusion Champion of the Bangko Sentral ng Pilipinas from 2011 to 2015.</p><p>She currently serves as Vice Chairperson and Senior Management Adviser of CARD Bank, and Dean of the Department of Business and Management of CMDI, advocating for CARD MRI's \"One Graduate per Member's Family.\"</p><p>She holds an Executive MBA from AIM, completed a Key Executive Management Course from Harvard Business School, and earned her Doctor of Philosophy from SAIDI. She is also a certified ITIL passer with Foundation Certificate in IT Service Management and ITIL Intermediate Certificate in Service Strategy, and has been appointed as Faculty-In-Charge and On-Call Mentor by the Development Academy of the Philippines for the Microfinance Cognate Modules of the MAOD at SAIDI.</p>",
+    hasBio: true
+  },
+  '46': {
+    name: "Giselle L. Barrion",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/46_yu2b5h.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '44': {
+    name: "Loida L. Sagaran",
+    creds: "Ph.D.",
+    role: "Mentor",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/44_nmcvk7.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '43': {
+    name: "Dindo A. Uy",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/43_d158fd.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '22': {
+    name: "Marissa Cos-Alcantara",
+    creds: "aCARM, Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/22_enssmp.jpg",
+    bio: "<p>Marissa C. Alcantara is President of PIRKKO and TROY TOURS, INC., specializing in pilgrimage tours to the Holy Land and Europe, special interest tours, and worldwide cruises. Concurrently, she is the Assistant Academic Director of the Institute of Spirituality in Asia (ISA) and Faculty Member of the Institute of Formation and Religious Studies (IFRS). She also sits as Board Member and Head of the Entrepreneurship Department of the Carmelite College in Siquijor.</p><p>She received her PhD in Organization Development specializing in Transformative Spirituality from SAIDI (2009) and completed her Carmelite Spirituality Course at the Institute of Spirituality in Asia in the same year. She completed the Managers Course from the Institute for Small Scale Industries at the University of the Philippines (2006). Her experience across the travel industry and academe qualifies her to mentor students from both sectors.</p>",
+    hasBio: true
+  },
+  '9': {
+    name: "Josefa Rizalina M. Bautista",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/9_xgiggn.jpg",
+    bio: "<p>Jo Bautista began her OD journey at the Development Academy of the Philippines (DAP), rising from Project Officer to Vice President, serving from 1988 to 1999 and as consultant from 2000 to 2007. She engaged in program and project development in environment and sustainable development, human resource development, and local governance, and served as faculty of the DAP Master in Public Management program and in thesis advising roles.</p><p>She currently serves as School Administrator/President of Imus Unida Christian School and Field Program Director of Sacred Harvest Foundation (US), where she has applied OD work across Mindanao communities. Her past consultancies include the Ramon Magsaysay Foundation, Galing Pook Foundation, and various local and national government entities.</p><p>Her travels in pursuit of sustainable development and environment studies have taken her across the Philippines, major Mindanao islands, and US and European cities. A Bible teacher and sports enthusiast, her passion remains in leadership mentoring and helping organizations realize their aspirations.</p><p>Education: All degrees from the University of the Philippines (from pre-school through Masters in Public Administration); PhD in Organizational Development, SAIDI.</p>",
+    hasBio: true
+  },
+  '25': {
+    name: "Gil F. Cacha",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456373/25_tglmrx.jpg",
+    bio: "<p>Gil F. Cacha is currently Operations Manager at Accenture. Before this, he held roles as Financial Planning Manager, Treasury Manager, and AP Shared Services Manager at Astec International Ltd.-ROHQ (subsidiary of Emerson), and previously served as City Accountant and City Trade and Industry Officer in the City Government of Calapan.</p><p>He is co-Chair of the Professional Development Committee of PICPA-Western Manila Chapter and founding President of the Oriental Mindoro Accountants Association Inc. (1996\u20131999). His career experience bridges learned concepts and practical application across public and private sectors, lending depth to his mentoring of students.</p><p>Education: PhD in Organization Development (2008), SAIDI; Master in Management (2000), AIM; BS Accounting (1988), De La Salle University. He is also Certified Six Sigma Black Belt (Ateneo Professional Schools) and holds a Diploma in Supply Chain Management (De La Salle Professional Schools).</p>",
+    hasBio: true
+  },
+  '12': {
+    name: "Sr. Carmel Joy Jumawan",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/12_xazwg5.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '51': {
+    name: "Kristine Marie S. Lesaca-Saludez",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/51_xhpqhr.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '33': {
+    name: "Sasithara Moreno",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456374/33_nl4qtb.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '41': {
+    name: "Sergio V. Ope\u00f1a",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/41_rrl5lb.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '18': {
+    name: "Fr. Rico Ponce",
+    creds: "OCarm, Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/18_xjq7ct.jpg",
+    bio: "<p>Fr. Rico Ponce is currently Executive Director and Academic Director of the Institute of Spirituality in Asia (ISA), serving Dioceses, Parishes, Formation Houses, Seminaries, Religious Congregations, and Schools through the academic and practical formation of Transformed Servant-Leaders through Organization Development and Transformative Spirituality.</p><p>His prior involvements include pastoral work in Basic Christian Community-Community Organizing (1991\u20131992), the Ecumenical Forum for Contextualized Formation (1993\u20131997), and after his ordination as priest in 1998: Rector of the Carmelite Seminary and Assistant Pastor in Escalante City. He was appointed to the Directing Team of the Center of Spirituality Manila (2002\u20132005) and Rector of the Carmelite student friars (2006\u20132011).</p><p>Education: PhD in Empirical Theology, Radboud University of Nijmegen, the Netherlands (2006); MA in Pastoral Ministry, Inter-Congregational Theological Center (ICTC) / Our Lady of the Angels Seminary (1997); AB Sociology, Mount Carmel College, Escalante City, Negros Occidental (1990).</p>",
+    hasBio: true
+  },
+  '32': {
+    name: "Mark Laurence B. Relova",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/32_z3kru5.jpg",
+    bio: "<p>Mark brings close to two decades of strategic management and international experience in Training, Leadership, and Organization Development. He is currently Vice President and Head of Troo Lab at East West Ageas Life Insurance Corporation, accountable for Education, Talent Management and Development, and Organization Development.</p><p>Prior to this, he spent 7 years in Bangkok, Thailand as Group Head for Learning of East-West Seed Group of Companies across 8 countries. The Learning Management System he designed won the Gold Award for Best Social Collaborative Learning Platform at the Brandon Hall Excellence Awards (US). Before Bangkok, he served at 24/7 Customer Phils as Senior Manager for OD and Talent Management, and was a pioneer team member of Convergys Philippines, where he received the General Manager's Award twice.</p><p>Education: PhD in Organization Development, SAIDI Graduate School; Masters in Communication, University of the Philippines (Magna Cum Laude, College Valedictorian). Lean Six Sigma Black Belt certified, Master Trainer (IBSTPI), brain-based coach (Neuroleadership Group), Enneagram facilitator, and alumni of the AIM Basic Management Program. Postgraduate certificates from Pennsylvania State University, National University of Singapore.</p>",
+    hasBio: true
+  },
+  '35': {
+    name: "Joshue Zuriel Tiempo",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/35_jogumv.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '34': {
+    name: "Anne Christine G. Wilson",
+    creds: "MA",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456372/34_ivchzh.jpg",
+    bio: "",
+    hasBio: false
+  },
+  '21': {
+    name: "Bienadel Elizabeth E. Yap",
+    creds: "Ph.D., PIE",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456371/21_tno2r4.jpg",
+    bio: "<p>Dr. Bienadel Elizabeth E. Yap earned her PhD in Organization Development from SAIDI (2005) with a dissertation on OD in a Bureaucracy (OD Beginnings at the DPWH-MIS). She retired as Assistant Secretary for Support Services of the Department of Public Works and Highways (DPWH) in June 2019, having previously served as Director of the Information Management Service.</p><p>Her most significant contributions to DPWH include leading the Quality Management System Core Team that achieved ISO 9001:2015 Certification for all 220 DPWH Offices in 2017; reengineering core and support processes prior to technology application; transforming the MIS into a modern information management office; and developing the civil works Project Monitoring System (PMS), the primary DPWH information system used for 30 years.</p><p>She served as Deputy Project Director of the Road Information and Management Support System (RIMSS), a World Bank-assisted institutional development project (1997\u20132007), and spearheaded the Organizational Culture Building Program of DPWH, leading a two-year culture change initiative with 150 DPWH managers at SAIDI-GSOD.</p><p>Education: BS Industrial Engineering, University of the Philippines (1975); 2011 UP Alumni Engineers Achievement Awardee for Government Service; Professional Industrial Engineer, Philippine Institute of Industrial Engineers (2012).</p>",
+    hasBio: true
+  },
+  '49': {
+    name: "Edgar Juan C. Surtida III",
+    creds: "Ph.D.",
+    role: "Faculty",
+    photo: "https://res.cloudinary.com/dot4eed4t/image/upload/v1775456375/49_i8saek.jpg",
+    bio: "",
+    hasBio: false
+  }
+};
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.dir-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.dir-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.querySelectorAll('#panel-' + id + ' .person').forEach((el,i) => {
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+    el.style.animationDelay = (i * 0.04 + 0.04) + 's';
+  });
+}
+
+function openModal(id) {
+  const p = PROFILES[id];
+  if (!p || !p.hasBio) return;
+  document.getElementById('modal-role').textContent = p.role;
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-creds').textContent = p.creds;
+  document.getElementById('modal-bio').innerHTML = p.bio;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-box').scrollTop = 0;
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
